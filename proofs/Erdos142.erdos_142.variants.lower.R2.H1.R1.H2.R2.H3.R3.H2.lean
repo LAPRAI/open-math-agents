@@ -68,3 +68,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3
         inv_anti₀ (Real.rpow_pos_of_pos hA _) (Real.rpow_le_rpow hA.le hB (by linarith))
     _ = (Real.log 2 ^ (1 + ε))⁻¹ * ((k : ℝ) ^ (1 + ε))⁻¹ := by
         rw [Real.mul_rpow (by positivity) hl2.le, mul_inv]; ring
+

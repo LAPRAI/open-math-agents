@@ -46,3 +46,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R2_H1_R1.H2
       gcongr; linarith [neg_mul c (l ^ (1 + η))]
     _ < 1 := by
       rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_one (Real.exp_pos _)]; exact h16
+

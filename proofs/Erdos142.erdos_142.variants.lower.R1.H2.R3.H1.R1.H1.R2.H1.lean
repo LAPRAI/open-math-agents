@@ -55,7 +55,7 @@ lemma cw {V : Type*} [DecidableEq V] (R : V → V → Prop) [DecidableRel R]
     have hvnot : v ∉ A \ insert v (A.filter (R v)) := fun h =>
       (Finset.mem_sdiff.mp h).2 (Finset.mem_insert_self _ _)
     have hsub : A \ insert v (A.filter (R v)) ⊂ A :=
-      Finset.ssubset_iff_subset_ne.mpr ⟨Finset.sdiff_subset, fun h => hvnot (h ▸ hvA)⟩
+      Finset.ssubset_iff_subset_ne.mpr ⟨Finset.sdiff_subset, fun h => hvnot (by rw [h]; exact hvA)⟩
     obtain ⟨B', hB'A', hB'ind, hB'⟩ := ih _ hsub
     have hvB' : v ∉ B' := fun h => hvnot (hB'A' h)
     refine ⟨insert v B', Finset.insert_subset hvA (hB'A'.trans Finset.sdiff_subset), ?_, ?_⟩
@@ -88,20 +88,22 @@ lemma cw {V : Type*} [DecidableEq V] (R : V → V → Prop) [DecidableRel R]
           Finset.card_le_card (Finset.filter_subset_filter _ Finset.sdiff_subset)
       set D := ∑ u ∈ A, f u with hD
       set D' := ∑ u ∈ A', (A'.filter (R u)).card with hD'
+      clear_value D' D f δ A' N
       have h1 : D' + (δ + 1) * δ ≤ D := by rw [hNcard] at hNf; linarith
       have hA : A.card = A'.card + (δ + 1) := by rw [hNcard] at hn; omega
       have hAf' : δ * (A'.card + (δ + 1)) ≤ D := by rw [← hA, mul_comm]; exact hAf
       have hIH : ((A'.card : ℤ)) ^ 2 ≤ ((A'.card : ℤ) + D') * B'.card := by exact_mod_cast hB'
       have h1' : (D' : ℤ) + (δ + 1) * δ ≤ D := by exact_mod_cast h1
       have hX : ((A'.card : ℤ)) ^ 2 ≤ ((A'.card : ℤ) + D - (δ + 1) * δ) * B'.card := by
-        have hb0 : (0 : ℤ) ≤ B'.card := by positivity
+        have hb0 : (0 : ℤ) ≤ B'.card := Int.natCast_nonneg _
         nlinarith [mul_le_mul_of_nonneg_right (show (A'.card : ℤ) + D' ≤
           (A'.card : ℤ) + D - (δ + 1) * δ by linarith) hb0]
       have hX0 : (0 : ℤ) ≤ (A'.card : ℤ) + D - (δ + 1) * δ := by
-        have : (0 : ℤ) ≤ D' := by positivity
-        linarith
+        have : (0 : ℤ) ≤ D' := Int.natCast_nonneg _
+        linarith only [this, h1']
       have hD'' : (δ : ℤ) * ((A'.card : ℤ) + (δ + 1)) ≤ D := by exact_mod_cast hAf'
-      have := arith (A'.card : ℤ) δ D B'.card (by positivity) (by positivity) (by positivity)
+      have := arith (A'.card : ℤ) δ D B'.card (Int.natCast_nonneg _) (Int.natCast_nonneg _)
+        (Int.natCast_nonneg _)
         hD'' hX0 hX
       rw [hA]
       exact_mod_cast this
